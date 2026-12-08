@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just a Small Question</title>
+
+  <!-- Google Fonts: Playfair Display (Italic Serif), Caveat (Handwritten Script), Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600&family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;1,600;1,700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =========================================
+       Base & Reset
+       ========================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg-1: #fdf2f5;
+      --bg-2: #f9d9e5;
+      --bg-3: #fce7ef;
+      --bg-4: #fff6f8;
+      --card-bg: #ffffff;
+      --heading-color: #3d1c28;
+      --script-color: #a87488;
+      --yes-bg: #b84a68;
+      --yes-bg-hover: #a53d5a;
+      --no-border: #e8d5dc;
+      --no-text: #4a2c38;
+      --shadow-rose: 0 20px 60px rgba(180, 90, 120, 0.14), 0 4px 16px rgba(180, 90, 120, 0.06);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* =========================================
+       Dreamy Pastel Radial Gradient Background
+       ========================================= */
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background-color: var(--bg-1);
+      background-image:
+        radial-gradient(circle at 18% 22%, var(--bg-2) 0%, transparent 52%),
+        radial-gradient(circle at 84% 18%, var(--bg-4) 0%, transparent 48%),
+        radial-gradient(circle at 76% 82%, var(--bg-2) 0%, transparent 55%),
+        radial-gradient(circle at 22% 85%, var(--bg-3) 0%, transparent 50%),
+        linear-gradient(135deg, var(--bg-4) 0%, var(--bg-1) 50%, var(--bg-3) 100%);
+      position: relative;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* =========================================
+       Floating Ambient & Burst Hearts Layer
+       ========================================= */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      will-change: transform, opacity;
+      animation: floatUp linear forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(var(--rot-start)) scale(0.85);
+        opacity: 0;
+      }
+      12% {
+        opacity: var(--max-opacity);
+      }
+      85% {
+        opacity: var(--max-opacity);
+      }
+      100% {
+        transform: translate3d(var(--drift-x), -112vh, 0) rotate(var(--rot-end)) scale(1.05);
+        opacity: 0;
+      }
+    }
+
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 20;
+      will-change: transform, opacity;
+      animation: burstOut cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes burstOut {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: var(--burst-opacity);
+      }
+      100% {
+        transform: translate3d(var(--bx), var(--by), 0) scale(var(--bscale)) rotate(var(--brot));
+        opacity: 0;
+      }
+    }
+
+    /* =========================================
+       Main Romantic Card
+       ========================================= */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: var(--shadow-rose);
+      padding: 46px 36px 40px;
+      text-align: center;
+      transition:
+        padding 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        min-height 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.5s ease;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .card.is-success {
+      min-height: 196px;
+      padding: 42px 36px;
+    }
+
+    /* =========================================
+       Card Views (Question & Success)
+       ========================================= */
+    .view {
+      width: 100%;
+      transition: opacity 0.38s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .view.hidden {
+      display: none;
+    }
+
+    .view.fade-out {
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .view.fade-in-start {
+      opacity: 0;
+      transform: scale(0.95) translateY(6px);
+    }
+
+    /* =========================================
+       Typography
+       ========================================= */
+    .eyebrow {
+      font-family: 'Caveat', cursive;
+      font-size: 1.3rem;
+      font-weight: 500;
+      color: var(--script-color);
+      letter-spacing: 0.02em;
+      margin-bottom: 6px;
+      line-height: 1.2;
+    }
+
+    .heading {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: clamp(1.95rem, 6vw, 2.55rem);
+      color: var(--heading-color);
+      line-height: 1.2;
+      margin-bottom: 30px;
+      letter-spacing: -0.01em;
+    }
+
+    .success-heading {
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-family: 'Caveat', cursive;
+      font-size: 1.35rem;
+      font-weight: 500;
+      color: var(--script-color);
+      line-height: 1.35;
+    }
+
+    /* =========================================
+       Buttons & Interactive Row
+       ========================================= */
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 48px;
+      margin-bottom: 24px;
+    }
+
+    .btn {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 12px 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      outline: none;
+      border: none;
+      line-height: 1;
+      white-space: nowrap;
+      touch-action: manipulation;
+    }
+
+    .btn-yes {
+      background-color: var(--yes-bg);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(184, 74, 104, 0.28);
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background-color 0.2s ease,
+        box-shadow 0.25s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-yes:hover {
+      background-color: var(--yes-bg-hover);
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 10px 24px rgba(184, 74, 104, 0.36);
+    }
+
+    .btn-yes:active {
+      transform: translateY(0) scale(0.98);
+    }
+
+    .btn-no {
+      background-color: #ffffff;
+      color: var(--no-text);
+      border: 1.5px solid var(--no-border);
+      box-shadow: 0 3px 10px rgba(180, 90, 120, 0.06);
+      z-index: 3;
+      transition:
+        left 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        top 0.36s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.25s ease,
+        border-color 0.2s ease;
+    }
+
+    .btn-no:hover {
+      border-color: #dbb9c6;
+    }
+
+    .btn-no.is-evasive {
+      position: absolute;
+      margin: 0;
+    }
+
+    /* =========================================
+       Teasing Hint Text
+       ========================================= */
+    .hint {
+      font-family: 'Caveat', cursive;
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: var(--script-color);
+      min-height: 1.7rem;
+      line-height: 1.3;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .hint.updating {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+
+    /* =========================================
+       Mobile Refinements
+       ========================================= */
+    @media (max-width: 480px) {
+      .card {
+        padding: 40px 24px 34px;
+        min-height: 275px;
+      }
+
+      .card.is-success {
+        min-height: 184px;
+        padding: 36px 24px;
+      }
+
+      .btn {
+        padding: 12px 26px;
+        font-size: 0.92rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Background Ambient Floating Hearts -->
+  <div class="hearts-layer" id="heartsLayer" aria-hidden="true"></div>
+
+  <!-- Centered Romantic Card -->
+  <main class="card" id="card">
+    <!-- Question State -->
+    <div class="view" id="questionView">
+      <p class="eyebrow" id="eyebrow">just a small question</p>
+      <h1 class="heading" id="heading">Would you love me?</h1>
+
+      <div class="btn-row" id="btnRow">
+        <button type="button" class="btn btn-yes" id="yesBtn">Yes</button>
+        <button type="button" class="btn btn-no" id="noBtn">No</button>
+      </div>
+
+      <p class="hint" id="hint">&nbsp;</p>
+    </div>
+
+    <!-- Success State -->
+    <div class="view hidden" id="successView" aria-live="polite">
+      <p class="eyebrow">told you so</p>
+      <h1 class="heading success-heading">I knew it...</h1>
+      <p class="subtitle">some things you just don't need to ask twice.</p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // DOM References
+      const card = document.getElementById('card');
+      const questionView = document.getElementById('questionView');
+      const successView = document.getElementById('successView');
+      const eyebrow = document.getElementById('eyebrow');
+      const heading = document.getElementById('heading');
+      const yesBtn = document.getElementById('yesBtn');
+      const noBtn = document.getElementById('noBtn');
+      const hintEl = document.getElementById('hint');
+      const heartsLayer = document.getElementById('heartsLayer');
+
+      // Teasing hint messages (starting with the exact sequence from the video)
+      const hints = [
+        'Nice try.',
+        "Keep trying. I don't mind.",
+        'Almost had it.',
+        'So close.',
+        'That button is a little shy.',
+        'You know what to click.',
+        'Still trying?'
+      ];
+
+      let dodgeCount = 0;
+      let isEvasive = false;
+      let isSuccess = false;
+      let lastDodgeTime = 0;
+
+      // Soft pastel pink palette for floating hearts
+      const heartColors = ['#f29cb8', '#f5b0c7', '#e888a8', '#f7c1d3', '#eb9bb6'];
+
+      /**
+       * Creates an inline SVG heart element for crisp rendering at any size.
+       */
+      function createHeartSVG(size, color) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', size);
+        svg.setAttribute('height', size);
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', color);
+
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute(
+          'd',
+          'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'
+        );
+        svg.appendChild(path);
+        return svg;
+      }
+
+      /**
+       * Spawns a single ambient floating heart rising from the bottom of the viewport.
+       */
+      function spawnAmbientHeart(initialProgress = false) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'floating-heart';
+
+        const size = Math.round(10 + Math.random() * 14);
+        const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        const leftPercent = Math.random() * 100;
+        const duration = 9 + Math.random() * 10; // 9s - 19s
+        const driftX = (Math.random() - 0.5) * 90;
+        const rotStart = (Math.random() - 0.5) * 30;
+        const rotEnd = rotStart + (Math.random() - 0.5) * 50;
+        const maxOpacity = 0.16 + Math.random() * 0.22;
+
+        wrapper.style.left = `${leftPercent}%`;
+        wrapper.style.animationDuration = `${duration}s`;
+        wrapper.style.setProperty('--drift-x', `${driftX}px`);
+        wrapper.style.setProperty('--rot-start', `${rotStart}deg`);
+        wrapper.style.setProperty('--rot-end', `${rotEnd}deg`);
+        wrapper.style.setProperty('--max-opacity', maxOpacity.toFixed(2));
+
+        // Seed some hearts mid-flight on initial load so the screen isn't empty
+        if (initialProgress) {
+          wrapper.style.animationDelay = `-${(Math.random() * duration).toFixed(2)}s`;
+        }
+
+        wrapper.appendChild(createHeartSVG(size, color));
+        heartsLayer.appendChild(wrapper);
+
+        wrapper.addEventListener('animationend', () => {
+          wrapper.remove();
+        });
+      }
+
+      // Seed initial ambient hearts
+      for (let i = 0; i < 14; i++) {
+        spawnAmbientHeart(true);
+      }
+
+      // Continuously spawn gentle ambient hearts
+      let ambientInterval = setInterval(() => {
+        spawnAmbientHeart(false);
+      }, 1150);
+
+      /**
+       * Triggers a gentle, tasteful burst of pastel hearts around the card on "Yes".
+       */
+      function triggerHeartBurst() {
+        const cardRect = card.getBoundingClientRect();
+        const centerX = cardRect.left + cardRect.width / 2;
+        const centerY = cardRect.top + cardRect.height / 2;
+        const count = 22;
+
+        for (let i = 0; i < count; i++) {
+          const heart = document.createElement('div');
+          heart.className = 'burst-heart';
+
+          const size = Math.round(12 + Math.random() * 14);
+          const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+          const distance = 90 + Math.random() * 150;
+          const bx = Math.cos(angle) * distance;
+          const by = Math.sin(angle) * distance - 40; // Slight upward bias
+          const duration = 1.1 + Math.random() * 0.8;
+          const bscale = 0.8 + Math.random() * 0.55;
+          const brot = (Math.random() - 0.5) * 70;
+          const opacity = 0.45 + Math.random() * 0.35;
+
+          heart.style.left = `${centerX - size / 2}px`;
+          heart.style.top = `${centerY - size / 2}px`;
+          heart.style.animationDuration = `${duration}s`;
+          heart.style.setProperty('--bx', `${bx.toFixed(1)}px`);
+          heart.style.setProperty('--by', `${by.toFixed(1)}px`);
+          heart.style.setProperty('--bscale', bscale.toFixed(2));
+          heart.style.setProperty('--brot', `${brot.toFixed(1)}deg`);
+          heart.style.setProperty('--burst-opacity', opacity.toFixed(2));
+
+          heart.appendChild(createHeartSVG(size, color));
+          document.body.appendChild(heart);
+
+          heart.addEventListener('animationend', () => {
+            heart.remove();
+          });
+        }
+      }
+
+      /**
+       * Updates the teasing hint text with a subtle fade transition.
+       */
+      function updateHint() {
+        const message = hints[dodgeCount % hints.length];
+        dodgeCount += 1;
+
+        hintEl.classList.add('updating');
+        setTimeout(() => {
+          hintEl.textContent = message;
+          hintEl.classList.remove('updating');
+        }, 120);
+      }
+
+      /**
+       * Checks whether two rectangles overlap (with an optional safety margin).
+       */
+      function rectsOverlap(a, b, margin = 12) {
+        return !(
+          a.right + margin < b.left ||
+          a.left - margin > b.right ||
+          a.bottom + margin < b.top ||
+          a.top - margin > b.bottom
+        );
+      }
+
+      /**
+       * Moves the "No" button to a new random position strictly inside the card,
+       * avoiding the "Yes" button, heading, and eyebrow text.
+       */
+      function dodgeNoButton(pointerX, pointerY) {
+        if (isSuccess) return;
+
+        // Throttle rapid triggers slightly so the spring animation feels crisp
+        const now = Date.now();
+        if (now - lastDodgeTime < 140) return;
+        lastDodgeTime = now;
+
+        const cardRect = card.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+
+        // On first dodge, lock its current visual coordinates into absolute positioning
+        // so the transition starts smoothly from its exact original spot.
+        if (!isEvasive) {
+          const initialLeft = btnRect.left - cardRect.left;
+          const initialTop = btnRect.top - cardRect.top;
+
+          noBtn.classList.add('is-evasive');
+          noBtn.style.left = `${initialLeft}px`;
+          noBtn.style.top = `${initialTop}px`;
+          isEvasive = true;
+
+          // Force reflow so the browser registers the starting coordinates before transitioning
+          void noBtn.offsetWidth;
+        }
+
+        const padding = 16;
+        const maxLeft = Math.max(padding, cardRect.width - btnRect.width - padding);
+        const maxTop = Math.max(padding, cardRect.height - btnRect.height - padding);
+
+        // Build forbidden zones relative to the card
+        const yesRect = yesBtn.getBoundingClientRect();
+        const headingRect = heading.getBoundingClientRect();
+        const eyebrowRect = eyebrow.getBoundingClientRect();
+
+        const forbiddenZones = [
+          {
+            left: yesRect.left - cardRect.left,
+            top: yesRect.top - cardRect.top,
+            right: yesRect.right - cardRect.left,
+            bottom: yesRect.bottom - cardRect.top
+          },
+          {
+            left: headingRect.left - cardRect.left,
+            top: eyebrowRect.top - cardRect.top,
+            right: headingRect.right - cardRect.left,
+            bottom: headingRect.bottom - cardRect.top
+          }
+        ];
+
+        const currentLeft = parseFloat(noBtn.style.left) || 0;
+        const currentTop = parseFloat(noBtn.style.top) || 0;
+
+        let bestX = currentLeft;
+        let bestY = currentTop;
+        let bestScore = -Infinity;
+
+        // Sample candidate positions inside the card and pick a clean, non-overlapping spot
+        for (let i = 0; i < 45; i++) {
+          const candX = padding + Math.random() * (maxLeft - padding);
+          const candY = padding + Math.random() * (maxTop - padding);
+
+          const candRect = {
+            left: candX,
+            top: candY,
+            right: candX + btnRect.width,
+            bottom: candY + btnRect.height
+          };
+
+          const overlapsForbidden = forbiddenZones.some((zone) =>
+            rectsOverlap(candRect, zone, 10)
+          );
+          if (overlapsForbidden) continue;
+
+          // Prefer spots further from the current button position and pointer
+          const distFromCurrent = Math.hypot(candX - currentLeft, candY - currentTop);
+          let score = distFromCurrent;
+
+          if (typeof pointerX === 'number' && typeof pointerY === 'number') {
+            const relPointerX = pointerX - cardRect.left;
+            const relPointerY = pointerY - cardRect.top;
+            const distFromPointer = Math.hypot(
+              candX + btnRect.width / 2 - relPointerX,
+              candY + btnRect.height / 2 - relPointerY
+            );
+            score += distFromPointer * 0.7;
+          }
+
+          if (score > bestScore) {
+            bestScore = score;
+            bestX = candX;
+            bestY = candY;
+          }
+        }
+
+        noBtn.style.left = `${bestX}px`;
+        noBtn.style.top = `${bestY}px`;
+
+        updateHint();
+      }
+
+      // Desktop hover trigger
+      noBtn.addEventListener('mouseenter', (e) => {
+        dodgeNoButton(e.clientX, e.clientY);
+      });
+
+      // Desktop proximity trigger inside the card so the button feels playfully alert
+      card.addEventListener('mousemove', (e) => {
+        if (isSuccess) return;
+        const rect = noBtn.getBoundingClientRect();
+        const centerX = rect.left + rect.width / 2;
+        const centerY = rect.top + rect.height / 2;
+        const distance = Math.hypot(e.clientX - centerX, e.clientY - centerY);
+
+        if (distance < 62) {
+          dodgeNoButton(e.clientX, e.clientY);
+        }
+      });
+
+      // Mobile touchstart & fallback click trigger
+      noBtn.addEventListener(
+        'touchstart',
+        (e) => {
+          e.preventDefault();
+          const touch = e.touches[0];
+          dodgeNoButton(touch ? touch.clientX : undefined, touch ? touch.clientY : undefined);
+        },
+        { passive: false }
+      );
+
+      noBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        dodgeNoButton(e.clientX, e.clientY);
+      });
+
+      // Keep the evasive button safely inside the card on viewport resize
+      window.addEventListener('resize', () => {
+        if (!isEvasive || isSuccess) return;
+        const cardRect = card.getBoundingClientRect();
+        const btnRect = noBtn.getBoundingClientRect();
+        const padding = 16;
+        const maxLeft = Math.max(padding, cardRect.width - btnRect.width - padding);
+        const maxTop = Math.max(padding, cardRect.height - btnRect.height - padding);
+
+        const clampedLeft = Math.min(Math.max(padding, parseFloat(noBtn.style.left) || padding), maxLeft);
+        const clampedTop = Math.min(Math.max(padding, parseFloat(noBtn.style.top) || padding), maxTop);
+
+        noBtn.style.left = `${clampedLeft}px`;
+        noBtn.style.top = `${clampedTop}px`;
+      });
+
+      // "Yes" button click -> Smoothly transition to the Success State
+      yesBtn.addEventListener('click', () => {
+        if (isSuccess) return;
+        isSuccess = true;
+
+        // Fade out the question view
+        questionView.classList.add('fade-out');
+
+        // Trigger the celebratory heart burst
+        triggerHeartBurst();
+
+        // Gently increase the ambient floating hearts
+        clearInterval(ambientInterval);
+        ambientInterval = setInterval(() => {
+          spawnAmbientHeart(false);
+        }, 680);
+
+        setTimeout(() => {
+          questionView.classList.add('hidden');
+          card.classList.add('is-success');
+
+          successView.classList.remove('hidden');
+          successView.classList.add('fade-in-start');
+
+          // Force reflow for smooth fade-in
+          void successView.offsetWidth;
+          successView.classList.remove('fade-in-start');
+        }, 320);
+      });
+    })();
+  </script>
+</body>
+</html>
